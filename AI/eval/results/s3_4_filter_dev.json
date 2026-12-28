@@ -108,5 +108,45 @@
       ]
     }
   },
-  "config_hash": "0ba4849fc668"
+  "config_hash": "0ba4849fc668",
+  "by_pov": {
+    "1": {
+      "n": 162,
+      "coverage": 1.0,
+      "rate_mae": 39.4444,
+      "rate_mae_ci95": [
+        34.784,
+        43.9815
+      ],
+      "rate_exact": 0.1296,
+      "rate_exact_ci95": [
+        0.0802,
+        0.1852
+      ],
+      "rate_within10": 0.3148,
+      "side_acc": 0.4444,
+      "type_n": 162,
+      "type_top1": 0.0741,
+      "type_top5": 0.2901
+    },
+    "3": {
+      "n": 41,
+      "coverage": 1.0,
+      "rate_mae": 46.5854,
+      "rate_mae_ci95": [
+        36.7073,
+        56.8293
+      ],
+      "rate_exact": 0.0732,
+      "rate_exact_ci95": [
+        0.0,
+        0.1707
+      ],
+      "rate_within10": 0.2439,
+      "side_acc": 0.3659,
+      "type_n": 41,
+      "type_top1": 0.0,
+      "type_top5": 0.1463
+    }
+  }
 }

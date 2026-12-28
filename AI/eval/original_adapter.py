@@ -20,7 +20,6 @@ import json
 import os
 import sys
 import time
-from collections import defaultdict
 
 import ollama
 from dotenv import load_dotenv
@@ -29,6 +28,7 @@ from app.services.vehicle_to_vehicle import VehicleToVehicleAnalyzer
 from eval.dataset import load_labels, load_split, load_types
 from eval.labels import AI_DIR
 from eval.type_index import search
+from eval.candidates import PLACE_TEXT, place_candidates
 
 load_dotenv(AI_DIR / ".env")
 LLM_MODEL = os.getenv("LLM_MODEL", "gemma4:31b")

@@ -39,6 +39,9 @@ ORIGINAL_VARIANTS = {
     "s3_3_sentence": {"place_in_sentence": True, "explicit_flags": True},
     "s3_4_filter": {"place_in_sentence": True, "explicit_flags": True, "place_filter": True},
 }
+VLM_VARIANTS = {
+    "s4_1_gemma4": {},     # 기준: gemma4:31b, 8장, 1.0~5.5초, 1024px, thinking 끔
+}
 
 
 def get_system(name: str):
@@ -48,6 +51,7 @@ def get_system(name: str):
         from eval.type_index import EMBED_MODEL
         from functools import partial
         opts = ORIGINAL_VARIANTS[name]
+
         return partial(original_adapter.predict, **opts), {
             "llm_model": original_adapter.LLM_MODEL,
             "embed_model": EMBED_MODEL,
@@ -56,6 +60,20 @@ def get_system(name: str):
             "place_filter": opts.get("place_filter", False),
             "variant": name,
             "options": opts,
+        }
+
+    if name in VLM_VARIANTS:
+        from functools import partial
+        from eval import vlm_system
+        opts = {**vlm_system.DEFAULTS, **VLM_VARIANTS[name]}
+
+        return partial(vlm_system.predict, **opts), {
+            "method": "vlm_choice",
+            "prompt_version": vlm_system.PROMPT_VERSION,
+            "options": opts,
+            "llm_options": {"temperature": 0, "num_ctx": 32768},
+            "place_filter": True,
+            "variant": name,
         }
     raise ValueError(f"알 수 없는 시스템: {name}")
 
@@ -107,6 +125,7 @@ def summarize(preds: list[dict]) -> dict:
     }
 
     yolo = [p["yolo"] for p in ok if p.get("yolo") and p["yolo"]["calls"] is not None]
+
     if yolo:
         out["yolo_requests_mean"] = round(statistics.mean(y["requests"] for y in yolo), 1)
         out["yolo_calls_mean"] = round(statistics.mean(y["calls"] for y in yolo), 1)
@@ -115,6 +134,14 @@ def summarize(preds: list[dict]) -> dict:
         out["needs_confirmation_rate"] = round(
             sum(bool(p.get("needs_confirmation")) for p in ok) / len(ok), 4
         )
+
+    if any("confidence" in p for p in ok):
+        out["confidence"] = dict(Counter(p["confidence"] for p in ok))
+    tok = [p["tokens"]["prompt"] for p in ok if p.get("tokens") and p["tokens"]["prompt"]]
+
+    if tok:
+        out["prompt_tokens_mean"] = round(statistics.mean(tok))
+    
     return out
 
 
@@ -180,6 +207,11 @@ def main():
             "assume_B": compute_user_metrics(preds, labels, "B"),
         },
         "config_hash": cfg_hash,
+        "by_pov": {
+            pov: compute_metrics(sub, labels)
+            for pov in ["1", "3"]
+            if (sub := [p for p in preds if labels[p["video_name"]]["point_of_view"] == pov])
+        },
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

@@ -41,6 +41,8 @@ ORIGINAL_VARIANTS = {
 }
 VLM_VARIANTS = {
     "s4_1_gemma4": {},     # 기준: gemma4:31b, 8장, 1.0~5.5초, 1024px, thinking 끔
+    "s4_2_qwen38": {"model": "qwen3.8:27b"},
+    "s4_2_qwen4":  {"model": "qwen4:35b-a3b"},
 }
 
 

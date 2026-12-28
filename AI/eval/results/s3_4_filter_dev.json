@@ -24,7 +24,8 @@
     "opencv-python": "4.11.0.86",
     "numpy": "1.26.4",
     "norfair": "2.3.0",
-    "ollama": "0.6.3"
+    "ollama": "0.6.3",
+    "ollama_server": "0.40.26"
   },
   "metrics": {
     "n": 203,
@@ -71,8 +72,8 @@
       ]
     ],
     "seconds_median": 4.16,
-    "seconds_mean": 4.04,
-    "seconds_total_min": 13.7,
+    "seconds_mean": 4.07,
+    "seconds_total_min": 13.8,
     "yolo_requests_mean": 466.1,
     "yolo_calls_mean": 133.3,
     "needs_confirmation_rate": 0.2562
@@ -106,5 +107,6 @@
         0.1852
       ]
     }
-  }
+  },
+  "config_hash": "0ba4849fc668"
 }

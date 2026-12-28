@@ -16,6 +16,9 @@ import statistics
 import time
 import traceback
 import sys
+import os
+import hashlib
+from urllib.request import urlopen
 from collections import Counter
 from importlib.metadata import PackageNotFoundError, version
 
@@ -64,7 +67,17 @@ def lib_versions() -> dict:
             out[pkg] = version(pkg)
         except PackageNotFoundError:
             out[pkg] = None
+    try:  # Ollama 서버 버전 (같은 모델이어도 서버 버전에 따라 출력이 달라질 수 있음)
+        host = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+        out["ollama_server"] = json.load(urlopen(f"{host}/api/version", timeout=3))["version"]
+    except Exception:
+        out["ollama_server"] = None
     return out
+
+
+def config_hash(config: dict) -> str:
+    """설정 지문: 설정이 바뀌면 이전 예측을 자동으로 무효화"""
+    return hashlib.sha256(json.dumps(config, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
 
 
 def load_preds(path) -> dict[str, dict]:
@@ -121,7 +134,9 @@ def main():
 
     path = PREDS_DIR / f"{args.system}_{args.split}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
-    done = {n for n, p in load_preds(path).items() if "error" not in p}
+    cfg_hash = config_hash(config)
+    done = {n for n, p in load_preds(path).items()
+            if "error" not in p and p.get("cfg_hash", cfg_hash) == cfg_hash}
     todo = [n for n in names if n not in done]
     print(f"{args.system}/{args.split}: {len(names)}개 중 완료 {len(names) - len(todo)}, 남은 {len(todo)}")
 
@@ -143,6 +158,7 @@ def main():
                         pred = {"video_name": name, "rate_a": None, "types": None,
                                 "error": f"{type(e).__name__}: {e}"}
                     pred["total_seconds"] = round(time.perf_counter() - t0, 2)
+                    pred["config_hash"] = cfg_hash
                     f.write(json.dumps(pred, ensure_ascii=False) + "\n")
                     f.flush()
                     print(f"[{i}/{len(todo)}] {name}  예측 A {pred['rate_a']} / 정답 A {labels[name]['rate_a']}"
@@ -162,7 +178,8 @@ def main():
         "user_view": {
             "assume_A": compute_user_metrics(preds, labels, "A"), 
             "assume_B": compute_user_metrics(preds, labels, "B"),
-        }
+        },
+        "config_hash": cfg_hash,
     }
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

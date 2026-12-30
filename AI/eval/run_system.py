@@ -43,6 +43,12 @@ VLM_VARIANTS = {
     "s4_1_gemma4": {},     # 기준: gemma4:31b, 8장, 1.0~5.5초, 1024px, thinking 끔
     "s4_2_qwen38": {"model": "qwen3.8:27b"},
     "s4_2_qwen4":  {"model": "qwen4:35b-a3b"},
+    # 4-3 실험 (기준: s4_2_qwen4, 한 가지씩만 변경)
+    "s4_3_f4":     {"model": "qwen4:35b-a3b", "n_frames": 4},
+    "s4_3_f16":    {"model": "qwen4:35b-a3b", "n_frames": 16},
+    "s4_3_w27":    {"model": "qwen4:35b-a3b", "start": 2.0, "end": 7.0},
+    "s4_3_px1536": {"model": "qwen4:35b-a3b", "max_side": 1536},
+    "s4_3_think":  {"model": "qwen4:35b-a3b", "think": "low"},
 }
 
 
@@ -165,7 +171,7 @@ def main():
     path.parent.mkdir(parents=True, exist_ok=True)
     cfg_hash = config_hash(config)
     done = {n for n, p in load_preds(path).items()
-            if "error" not in p and p.get("cfg_hash", cfg_hash) == cfg_hash}
+            if "error" not in p and p.get("config_hash", cfg_hash) == cfg_hash}
     todo = [n for n in names if n not in done]
     print(f"{args.system}/{args.split}: {len(names)}개 중 완료 {len(names) - len(todo)}, 남은 {len(todo)}")
 
